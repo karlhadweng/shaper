@@ -5,37 +5,70 @@ type LineProps = {
   headers: Column[];
   data: (string | number)[][];
   xaxis: string;
+  yaxis: string;
+  categoryIndex?: number;
 };
 
 const toYear = (value: string | number) => {
   return new Date(value).getFullYear();
 };
 
-const DashboardLineChart = ({ headers, data, xaxis }: LineProps) => {
-  const chartdata = data.map((row) => {
-    const d = {} as Record<string, string | number>;
-    headers.forEach((c, i) => {
-      if (c.type === "year") {
-        d[c.name] = toYear(row[i]);
-        return;
+const DashboardLineChart = ({
+  headers,
+  data,
+  xaxis,
+  yaxis,
+  categoryIndex,
+}: LineProps) => {
+  const categories = new Set<string>();
+  if (categoryIndex == null) {
+    categories.add(yaxis);
+  }
+  const xaxisIndex = headers.findIndex((c) => c.name === xaxis);
+  const dataByXaxis = data.reduce(
+    (acc, row) => {
+      const key = row[xaxisIndex];
+      if (!acc[key]) {
+        acc[key] = {};
       }
-      d[c.name] = row[i];
-    });
-    return d;
+      row.forEach((cell, i) => {
+        if (i === xaxisIndex && i === categoryIndex) {
+          return;
+        }
+        // if (c.type === "year") {
+        //   d[c.name] = toYear(row[i]);
+        //   return;
+        // }
+        if (categoryIndex == null) {
+          acc[key][yaxis] = cell;
+          return;
+        }
+        const category = row[categoryIndex].toString();
+        categories.add(category);
+        acc[key][category] = cell;
+      });
+      return acc;
+    },
+    {} as Record<string, Record<string, string | number>>,
+  );
+  const chartdata = Object.entries(dataByXaxis).map(([key, value]) => {
+    return {
+      [xaxis]: key,
+      ...value,
+    };
   });
-  const categories = headers.map((h) => h.name).filter((h) => h !== xaxis);
   return (
     <LineChart
       className="h-full w-full"
       data={chartdata}
       index={xaxis}
-      categories={categories}
+      categories={Array.from(categories)}
       valueFormatter={(number: number) => {
         return number.toLocaleString();
       }}
       xAxisLabel={xaxis}
-      yAxisLabel={categories.length === 1 ? categories[0] : undefined}
-      showLegend={categories.length > 1}
+      yAxisLabel={yaxis}
+      showLegend={categoryIndex != null}
     />
   );
 };
