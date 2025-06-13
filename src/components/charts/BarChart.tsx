@@ -125,7 +125,7 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
         progressive: 0, // Disable progressive rendering for better quality
         progressiveThreshold: 0,
         // Anti-aliasing and rendering quality
-        renderer: 'canvas',
+        // renderer: 'canvas',
         useDirtyRect: true,
         tooltip: {
           show: true,
@@ -412,8 +412,6 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
 
       // Initialize chart with device pixel ratio for sharp rendering
       const chart = echarts.init(chartRef.current, undefined, {
-        devicePixelRatio: window.devicePixelRatio || 1,
-        renderer: 'canvas',
         useDirtyRect: true, // Optimize rendering performance
       });
       chartInstance.current = chart;
