@@ -12,7 +12,7 @@ import {
 import { cx } from "../../lib/utils";
 import { ChartHoverContext } from "../../contexts/ChartHoverContext";
 import { DarkModeContext } from "../../contexts/DarkModeContext";
-import { Column, isTimeType, MarkLine } from "../../lib/types";
+import { Column, isDatableType, MarkLine } from "../../lib/types";
 import { formatValue } from "../../lib/render";
 import { EChart } from "./EChart";
 
@@ -27,7 +27,7 @@ interface LineChartProps extends React.HTMLAttributes<HTMLDivElement> {
   categories: string[];
   colorsByCategory: Record<string, string>;
   valueFormatter: (value: number, shortFormat?: boolean | number) => string;
-  indexFormatter: (value: number, shortFormat?: boolean | number) => string;
+  indexFormatter: (value: number | string, shortFormat?: boolean | number) => string;
   showLegend?: boolean;
   xAxisLabel?: string;
   yAxisLabel?: string;
@@ -81,7 +81,7 @@ const LineChart = (props: LineChartProps) => {
     const displayFont = getDisplayFont();
     const categoryColors = constructCategoryColors(categories, colorsByCategory, isDarkMode);
 
-    const isTimestampData = isTimeType(indexType) || indexType === "time" || indexType === "duration" || indexType === "number";
+    const isTimestampData = isDatableType(indexType) || indexType === "number";
 
     // Set up chart options
     const series: LineSeriesOption[] = categories.map((category) => ({
@@ -94,7 +94,9 @@ const LineChart = (props: LineChartProps) => {
       connectNulls: true,
       symbol: "circle",
       symbolSize: 6,
+      cursor: "crosshair",
       emphasis: {
+        cursor: "crosshair",
         itemStyle: {
           color: categoryColors.get(category),
           borderWidth: 0,
@@ -201,7 +203,6 @@ const LineChart = (props: LineChartProps) => {
 
     return {
       animation: false,
-      cursor: "default",
       title: {
         text: label,
         textStyle: {
@@ -437,24 +438,23 @@ const LineChart = (props: LineChartProps) => {
           },
         },
       },
-      graphic: [
-        // We use a graphic element to display the y-axis label instead of the axis name
-        // since the name can overlap with the axis labels.
-        // See https://github.com/apache/echarts/issues/12415#issuecomment-2285226567
-        {
-          type: "text",
-          rotation: Math.PI / 2,
-          y: (chartHeight + labelTopOffset + legendTopOffset - spaceForXaxisLabel) / 2,
-          x: 5 + chartPadding,
-          style: {
-            text: yAxisLabel,
-            font: `500 14px ${chartFont}`,
-            fill: textColor,
-            width: chartHeight,
-            textAlign: "center",
-          },
+      // We use a graphic element to display the y-axis label instead of the axis name
+      // since the name can overlap with the axis labels.
+      // See https://github.com/apache/echarts/issues/12415#issuecomment-2285226567
+      graphic: {
+        type: "text",
+        rotation: Math.PI / 2,
+        y: (chartHeight + labelTopOffset + legendTopOffset - spaceForXaxisLabel) / 2,
+        x: 5 + chartPadding,
+        cursor: "default",
+        style: {
+          text: yAxisLabel,
+          font: `500 14px ${chartFont}`,
+          fill: textColor,
+          width: chartHeight,
+          textAlign: "center",
         },
-      ],
+      },
       series,
     };
   }, [
